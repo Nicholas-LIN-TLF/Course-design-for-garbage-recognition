@@ -133,3 +133,43 @@ model = dict(reid=dict(head=dict(num_classes=100)))
 ### 4.2 Training
 
 The training stage is the same as `Standard Dataset`.
+
+## RoLID-11K Dataset
+
+[RoLID-11K](https://www.modelscope.cn/datasets/AIDCVL/RoLID-11K) is a Radar-Object Level IDentification dataset for pedestrian re-identification. It contains 11K+ identities with height-based categories.
+
+### Dataset Structure
+
+Original structure:
+```
+RoLID-11K/data/
+├── 0-11/     # height range 0-11 (shorter pedestrians)
+│   └── <class_id>/
+│       ├── <track_id>_Trim_1_frame1.jpg
+│       └── ...
+├── 12_15/    # height range 12-15
+└── 15_18/    # height range 15-18 (taller pedestrians)
+```
+
+### Data Conversion
+
+Convert to mmdetection ReID format:
+
+```python
+python tools/dataset_converters/rolid2reid.py \
+    -i ./data/RoLID-11K/data \
+    -o ./data/RoLID-11K/reid \
+    --val-split 0.2 \
+    --min-per-person 2
+```
+
+Arguments:
+- `--val-split`: Proportion of the validation dataset (default: 0.2)
+- `--min-per-person`: Minimum images per identity (default: 2)
+- `--max-per-person`: Maximum images per identity (default: 1000)
+
+### Training
+
+```shell
+python tools/train.py configs/reid/rolid_r50_8xb32-6e_rolid_train80_val20.py
+```
